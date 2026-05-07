@@ -1,0 +1,645 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --lime: #a3e635;
+  --lime-bright: #bef264;
+  --lime-dark: #4d7c0f;
+  --lime-glow: #84cc16;
+  --black: #000;
+  --surface: #0d0d0d;
+  --surface2: #161616;
+  --surface3: #1e1e1e;
+  --border: #2a2a2a;
+  --border-lime: rgba(163,230,53,0.25);
+  --text: #f0f0f0;
+  --text-muted: #888;
+  --text-dim: #555;
+}
+body { background: var(--black); color: var(--text); font-family: var(--font-sans, system-ui); }
+
+.wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+.hero { text-align: center; padding: 3rem 1rem 2.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; }
+.hero-badge { display: inline-block; background: var(--lime); color: #000; font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1.2rem; }
+.hero h1 { font-size: 2rem; font-weight: 500; line-height: 1.25; color: #fff; margin-bottom: .75rem; }
+.hero h1 span { color: var(--lime); }
+.hero-sub { font-size: 15px; color: var(--text-muted); max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.7; }
+.hero-stats { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+.hero-stat { text-align: center; }
+.hero-stat .n { font-size: 22px; font-weight: 500; color: var(--lime); }
+.hero-stat .l { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2rem; }
+.nav-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+.nav-btn:hover { border-color: var(--lime); color: var(--lime); }
+.nav-btn.active { background: var(--lime); color: #000; border-color: var(--lime); font-weight: 500; }
+
+.module { display: none; }
+.module.active { display: block; }
+
+.mod-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+.mod-num { background: var(--lime); color: #000; font-size: 13px; font-weight: 500; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.mod-title { font-size: 1.3rem; font-weight: 500; color: #fff; }
+.mod-desc { font-size: 14px; color: var(--text-muted); margin-top: 4px; line-height: 1.6; }
+
+.lessons { display: flex; flex-direction: column; gap: 1px; background: var(--border); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.lesson { background: var(--surface); cursor: pointer; transition: background .15s; }
+.lesson:hover { background: var(--surface2); }
+.lesson.open { background: var(--surface2); }
+.lesson-head { display: flex; align-items: center; gap: 12px; padding: 1rem 1.25rem; }
+.lesson-num { font-size: 11px; color: var(--lime); font-weight: 500; min-width: 28px; }
+.lesson-title { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+.lesson-arrow { font-size: 14px; color: var(--text-dim); transition: transform .2s; }
+.lesson.open .lesson-arrow { transform: rotate(90deg); color: var(--lime); }
+
+.lesson-body { display: none; padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+.lesson.open .lesson-body { display: block; }
+
+.section { margin-top: 1.1rem; }
+.section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--lime); margin-bottom: .5rem; display: flex; align-items: center; gap: 6px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border-lime); }
+.section-text { font-size: 13.5px; color: var(--text-muted); line-height: 1.75; }
+.section-text p { margin-bottom: .6rem; }
+.section-text p:last-child { margin-bottom: 0; }
+
+.steps { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.steps li { display: flex; gap: 10px; font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+.steps li::before { content: attr(data-n); color: var(--lime); font-size: 12px; font-weight: 500; min-width: 20px; padding-top: 1px; }
+
+.prompt-box { background: #0a0a0a; border: 1px solid var(--border-lime); border-left: 3px solid var(--lime); border-radius: 8px; padding: .85rem 1rem; margin-top: .5rem; }
+.prompt-box code { font-family: var(--font-mono, monospace); font-size: 12.5px; color: var(--lime-bright); line-height: 1.7; display: block; white-space: pre-wrap; }
+
+.mistakes { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.mistakes li { display: flex; gap: 8px; font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+.mistakes li::before { content: '✕'; color: #ef4444; font-size: 12px; min-width: 16px; padding-top: 1px; }
+
+.example-box { background: var(--surface3); border-radius: 8px; padding: .85rem 1rem; border: 1px solid var(--border); font-size: 13.5px; color: var(--text-muted); line-height: 1.7; font-style: italic; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: .5rem; }
+.tag { font-size: 11px; background: rgba(163,230,53,0.08); color: var(--lime); border: 1px solid var(--border-lime); padding: 3px 10px; border-radius: 20px; }
+
+.checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: .5rem; }
+.chk-card { background: var(--surface3); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+.chk-card h4 { font-size: 13px; font-weight: 500; color: var(--lime); margin-bottom: .75rem; }
+.chk-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.chk-list li { font-size: 12.5px; color: var(--text-muted); display: flex; gap: 8px; line-height: 1.5; }
+.chk-list li::before { content: '○'; color: var(--lime-dark); font-size: 11px; }
+
+.roadmap { display: flex; flex-direction: column; gap: 1px; }
+.road-row { display: flex; gap: 0; background: var(--surface3); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.road-period { background: var(--lime); color: #000; font-size: 12px; font-weight: 500; padding: .75rem 1rem; min-width: 110px; display: flex; align-items: center; }
+.road-content { padding: .75rem 1rem; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.road-content strong { color: var(--text); font-weight: 500; }
+
+.bottom-nav { display: flex; gap: 10px; justify-content: flex-end; margin-top: 2rem; }
+.btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; padding: 8px 20px; border-radius: 8px; cursor: pointer; transition: all .15s; }
+.btn:hover { border-color: var(--lime); color: var(--lime); }
+.btn-primary { background: var(--lime); color: #000; border-color: var(--lime); font-weight: 500; }
+.btn-primary:hover { background: var(--lime-bright); border-color: var(--lime-bright); color: #000; }
+
+.progress-bar { height: 2px; background: var(--border); margin-bottom: 2rem; border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--lime); border-radius: 2px; transition: width .3s ease; }
+</style>
+
+<div class="wrap">
+<div class="hero">
+  <span class="hero-badge">Complete System</span>
+  <h1>Digital Product <span>Mastery</span><br>From Zero to Professional</h1>
+  <p class="hero-sub">A complete system to create, price, and sell high-value digital products using AI — even if you've never made one before.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="n">12</div><div class="l">Modules</div></div>
+    <div class="hero-stat"><div class="n">60+</div><div class="l">Lessons</div></div>
+    <div class="hero-stat"><div class="n">50+</div><div class="l">AI Prompts</div></div>
+    <div class="hero-stat"><div class="n">4</div><div class="l">Checklists</div></div>
+  </div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="prog" style="width:8.3%"></div></div>
+
+<div class="nav" id="navBar"></div>
+<div id="modules"></div>
+
+<div class="bottom-nav">
+  <button class="btn" id="prevBtn" onclick="changeModule(-1)">← Previous</button>
+  <button class="btn btn-primary" id="nextBtn" onclick="changeModule(1)">Next →</button>
+</div>
+</div>
+
+<script>
+const DATA = [
+{
+  num:"01", title:"Fundamentals", desc:"Everything you need to know before creating your first digital product.",
+  lessons:[
+    {
+      title:"What is a digital product?",
+      explain:"A digital product is any file, content, or access you sell online that delivers value — no shipping, no inventory. Someone pays, they download or get access. That's it.",
+      steps:["Think of it as packaged knowledge or a tool","It can be a PDF guide, a video course, a template, a preset, or software","You create it once and sell it forever — this is the 'leverage' everyone talks about","The file lives on a platform (Gumroad, Etsy, etc.) and gets delivered automatically"],
+      example:"A fitness coach creates a 20-page PDF workout plan. She sells it for $27. After 100 sales, she has made $2,700 from one PDF she wrote once.",
+      prompt:`"I'm a beginner and I want to understand digital products. Give me 5 simple examples of digital products in [your niche] and explain who would buy each one and why."`,
+      mistakes:["Thinking you need a website or team to start","Believing your product must be 100% perfect before selling","Confusing 'digital product' with 'online course' — a product can be a simple PDF"]
+    },
+    {
+      title:"Types of digital products",
+      explain:"There are many formats. Beginners should start with the simplest. Complexity should grow with your confidence and audience.",
+      steps:["Ebooks & Guides — written content that solves a specific problem","Templates — done-for-you files (Notion, Canva, Excel, prompts)","Mini-courses — 3–7 short videos on one topic","Toolkits & Bundles — a collection of resources together","Presets & Swipe Files — copy-paste assets (photo presets, email scripts, captions)","Systems & Frameworks — structured methods people can follow"],
+      example:"A social media manager sells: a $9 Canva template pack, a $27 caption swipe file, and a $97 full content system. Three products, three income streams.",
+      prompt:`"List 10 types of digital products I could create for someone who wants to [outcome in your niche]. For each one, rate the difficulty to create (1-5) and the potential price range."`,
+      mistakes:["Jumping to courses before mastering simpler formats","Making products too broad (e.g. 'everything about marketing')","Ignoring templates — they are easy to make and people love them"]
+    },
+    {
+      title:"Why people buy digital products",
+      explain:"People don't buy products. They buy outcomes, shortcuts, and relief from pain. Understanding this changes everything about how you create and sell.",
+      steps:["Pain avoidance — they want to stop feeling stuck, confused, or behind","Outcome desire — they want a specific result fast","Convenience — they pay to skip the research you already did","Status — some buy to feel like they belong to a group or level up their identity","Time savings — a $47 product that saves 10 hours of work is an obvious yes"],
+      example:"A beginner buys a '$29 freelance proposal template' not because they can't write one — but because they want to win clients NOW and don't want to figure it out from scratch.",
+      prompt:`"I'm creating a digital product for [target audience]. List their top 5 pain points, what outcome they desperately want, and what objections they might have to buying."`,
+      mistakes:["Making products you want instead of what buyers actually need","Writing product descriptions about features instead of outcomes","Ignoring the emotional side of buying decisions"]
+    },
+    {
+      title:"How beginners should think",
+      explain:"Most beginners fail because they wait for perfection. The mindset shift: your first product is a learning tool, not your legacy.",
+      steps:["Focus on solving one specific problem for one specific person","Done is infinitely better than perfect — imperfect products that solve real problems sell","Think of your first product as a 'test' — then improve based on real feedback","You don't need to be an expert — you need to be one step ahead of your buyer","Your knowledge gap is your product — what did you recently figure out?"],
+      example:"Someone who learned Notion in 3 months creates a $19 Notion starter template for beginners. They're not an expert — they're two steps ahead of their buyer.",
+      prompt:`"I know [specific skill or topic]. I learned this [timeframe] ago. Help me find the exact beginner problem I could solve with a simple digital product. Be specific."`,
+      mistakes:["Waiting until you're 'qualified enough'","Trying to create the definitive guide on a topic","Comparing your start to someone else's middle"]
+    }
+  ]
+},
+{
+  num:"02", title:"Niche & Market Research", desc:"How to find a profitable niche and validate real demand before creating anything.",
+  lessons:[
+    {
+      title:"How to choose a profitable niche",
+      explain:"A niche is a specific group of people with a specific problem. The more specific, the better. 'Health' is a market. 'Meal prep for busy moms with PCOS' is a niche.",
+      steps:["List 5 things you know, have done, or have figured out","Cross-reference with: Are people spending money here? Is there a community around this?","Test the specificity: can you name exactly who your buyer is?","Check if products already exist in the space — existing products = proven demand","Pick the intersection of your knowledge and a real, paying audience"],
+      example:"Instead of 'productivity', go with 'Notion systems for freelance designers.' Instead of 'fitness', go with 'home workouts for women over 40.'",
+      prompt:`"Help me find a specific, profitable niche. I have experience in [your background]. I want to create digital products. Suggest 10 specific niches, explain the buyer avatar for each, and rate their monetization potential."`,
+      mistakes:["Choosing a niche you love but no one pays for","Picking too broad a niche — you'll attract no one","Avoiding a niche because 'there's competition' — competition means money"]
+    },
+    {
+      title:"Validating demand",
+      explain:"Never create a product before checking if people want it. Validation takes 1–2 hours and saves you weeks of wasted work.",
+      steps:["Search Reddit, Quora, and Facebook groups — what questions repeat?","Check Etsy and Gumroad — search your niche, filter by 'bestseller'","Look at Amazon book reviews — 1-star reviews show what's missing","Search the niche on YouTube — high-view tutorials = proven demand","Pre-sell the idea: describe it and ask if people would pay"],
+      example:"Search 'freelance proposal' on Etsy. If you see 200+ results with sales badges, that's proof. If the bestsellers have thousands of reviews, that's a goldmine signal.",
+      prompt:`"I want to sell digital products in the [niche] space. Search for signals of demand: what are the most common questions people ask, what products are already selling, and what gaps exist that I could fill?"`,
+      mistakes:["Skipping validation and creating from assumptions","Confusing 'people are interested' with 'people will pay'","Only checking one platform — validate across 3+"]
+    },
+    {
+      title:"Finding problems people pay to solve",
+      explain:"Your product should be the answer to a question that is being asked daily. The more urgent the problem, the easier it is to sell the solution.",
+      steps:["Go to Reddit: search r/[yourniche] + 'help', 'how do I', 'frustrated'","Check Quora for your niche — sort by 'most viewed'","Read YouTube comment sections on popular niche videos","Join 2–3 Facebook groups in your niche — observe for 3 days","Document recurring problems — these become your product ideas"],
+      example:"In a freelancing group, you notice 30 posts per week asking 'how do I write a cold email that gets responses.' That's your product: a cold email script pack.",
+      prompt:`"Go deep into the [niche] community. Find the top 10 recurring problems people complain about or ask for help with. For each problem, suggest what type of digital product would solve it and what a fair price would be."`,
+      mistakes:["Creating solutions to problems you assume exist","Solving problems people want solved but won't pay for (free content satisfies them)","Ignoring the urgency factor — painful problems = fast buying decisions"]
+    },
+    {
+      title:"Competitor analysis",
+      explain:"Looking at competitors is not copying — it's research. Your job is to find what they're doing right, then do it better or differently.",
+      steps:["Find top 5 sellers in your niche on Etsy, Gumroad, or Payhip","Study their: price, title, description, reviews, and product format","Read every review — positive reviews show what buyers love, negative reviews show gaps","Check their content on Instagram or TikTok — what gets engagement?","Identify: what's missing? What could you do better, faster, or more specifically?"],
+      example:"You see a $37 resume template with 200 sales and 4.2 stars. Reviews say 'great but needs a cover letter version.' Your product: the bundle with the cover letter. Priced at $47.",
+      prompt:`"Analyze the digital product market in [niche]. Who are the top sellers? What are their most popular products? What do buyers complain about? What opportunity gaps exist that I could fill?"`,
+      mistakes:["Copying competitor products exactly","Ignoring competitors and assuming you've invented something new","Only looking at one competitor — patterns only emerge across 5+"]
+    }
+  ]
+},
+{
+  num:"03", title:"Product Idea Generation", desc:"How to generate, filter, and select your best product idea from any niche.",
+  lessons:[
+    {
+      title:"Generating multiple product ideas",
+      explain:"Idea generation is a numbers game. Produce many, then filter ruthlessly. Your best idea is rarely the first one.",
+      steps:["List every question you get asked about your topic (even casually)","Turn each problem from your research into a potential product","Apply 5 different formats to your best problem (ebook, template, checklist, mini-course, swipe file)","Ask: what would someone pay $10 for? $50? $200? — these are three different products","In 20 minutes, generate at least 15 rough ideas — quantity first"],
+      example:"Topic: time management. Ideas: daily schedule template ($9), time audit workbook ($19), deep work system guide ($39), 5-day productivity reset mini-course ($67), full life system ($97).",
+      prompt:`"I'm in the [niche] space. Generate 20 specific digital product ideas at different price points ($9, $27, $47, $97, $197). Include the format, who it's for, and what specific outcome it delivers."`,
+      mistakes:["Generating 3 ideas and picking one — not enough variety","Killing ideas before generating them — evaluate later","Only thinking in one format (just ebooks or just courses)"]
+    },
+    {
+      title:"Picking the best idea",
+      explain:"Use a simple scoring filter. The best product to create is the one that scores highest on: demand, ease of creation, price potential, and your ability to deliver.",
+      steps:["Score each idea 1–5 on: Demand Signal, Creation Speed, Price Potential, Your Expertise","Add scores — highest total wins","Filter further: can you create it in 7 days or less? If yes, it's your first product","If two ideas tie, pick the one that excites you more — you'll execute better","Commit and start. Second-guessing kills more products than bad ideas do."],
+      example:"'Freelance proposal template' scores: Demand=5, Speed=5, Price=3, Expertise=4 = 17/20. 'Full freelancing course' scores: Demand=4, Speed=1, Price=5, Expertise=3 = 13/20. Template wins.",
+      prompt:`"Here are my top 5 digital product ideas: [list them]. Score each one on demand, ease of creation, price potential, and alignment with beginner creators. Tell me which one I should create first and why."`,
+      mistakes:["Picking the highest-priced idea first — complexity kills follow-through","Ignoring speed of creation — momentum matters more than ambition at the start","Picking the idea you think sounds impressive instead of the one that solves a real, paid-for problem"]
+    },
+    {
+      title:"Avoiding saturated or low-demand ideas",
+      explain:"Saturation is a myth in most cases — the real enemy is low demand. A crowded space with buyers is better than an empty space with none.",
+      steps:["Check: are people actively buying similar products right now?","Avoid: 'how to make money online' type content — ocean of competition with no trust","Look for: niches with engaged communities but few dedicated products","Test: search for the product on Etsy — under 50 results with sales = opportunity","When a market is crowded, niche down one level deeper"],
+      example:"'Social media templates' is saturated. 'Instagram carousel templates for life coaches' is specific enough to stand out and easy enough to find by its exact buyer.",
+      prompt:`"Is [product idea] too saturated to sell? Help me evaluate: how many competing products exist, what the realistic demand looks like, and how I could differentiate to stand out or niche down to win."`,
+      mistakes:["Assuming popularity means saturation — it usually means demand","Going into obscure niches with no buyers because you fear competition","Creating 'me too' products with no differentiation"]
+    }
+  ]
+},
+{
+  num:"04", title:"Creating High-Value Products", desc:"What separates a forgettable product from one people rave about and recommend.",
+  lessons:[
+    {
+      title:"What makes a product high value?",
+      explain:"High value is not about length or price — it's about outcome clarity, ease of use, and the feeling the buyer gets when they use it.",
+      steps:["A high-value product solves ONE specific problem completely","It gives the buyer a clear 'aha moment' or immediate result","It is organized so the buyer always knows what to do next","It anticipates confusion and addresses it before it happens","The presentation matches the price — visual quality signals value"],
+      example:"A 12-page PDF that helps someone write their first client proposal — structured, clear, with examples — is more valuable than a 100-page ebook with every possible scenario.",
+      prompt:`"I'm creating a [product type] for [audience] to help them [outcome]. Tell me exactly what sections it should include, in what order, and what 'high value' looks like for this type of buyer."`,
+      mistakes:["Equating length with value — padding destroys credibility","Creating products that require explanation to understand","Delivering too many things at once — specificity wins"]
+    },
+    {
+      title:"Beginner product: simple ebook or guide",
+      explain:"Your first product should be a 10–30 page guide on a single topic. Clear, formatted, useful. Not a novel. Not a course. A practical guide.",
+      steps:["Pick one problem. Write the title as: 'How to [specific result] without [specific pain]'","Create an outline: Intro → 5–7 steps → Common mistakes → Resources","Write in plain language — imagine explaining to a smart friend","Format in Canva or Google Docs — add headers, bullets, and white space","Export as PDF. Done. That's your product."],
+      example:"Title: 'How to Write a Cold Email That Gets Responses (Without Sounding Desperate).' 18 pages. Includes 5 templates and a checklist. Sells for $27.",
+      prompt:`"I want to create an ebook about [topic] for [audience]. Write a full table of contents with 6 chapters, a subtitle for each chapter, and 3 bullet points of what each chapter covers."`,
+      mistakes:["Writing like an academic instead of a helpful friend","Skipping formatting — unformatted PDFs feel like drafts","Making it too long — buyers won't finish it, and they'll blame the product"]
+    },
+    {
+      title:"Intermediate product: templates and bundles",
+      explain:"Templates are the highest-leverage digital products. They do the work for the buyer. Bundles increase perceived value without much extra work.",
+      steps:["Template: create a Notion, Canva, Excel, or Google Docs file the buyer fills in","Build in examples — don't give a blank template, give a sample + blank version","Bundle: take 3–5 related items and package them together at a discount","Name the bundle clearly — '5-Part Freelance Toolkit' is better than 'Bundle Pack'","Add a short setup guide (1 page) to reduce support questions"],
+      example:"Freelance Finance Bundle: Invoice Template + Budget Tracker + Tax Prep Checklist + Rate Calculator. Sold individually: $9+$9+$9+$9. Bundle: $29. Feels like a steal.",
+      prompt:`"Create a bundle concept for [niche] buyers. What 4–5 items should I include, what should I call the bundle, and how should I price it compared to selling each piece individually?"`,
+      mistakes:["Bundling random items that don't flow together","Charging the same as individual items — the bundle must feel like a deal","Not including a guide — confused buyers = refund requests"]
+    },
+    {
+      title:"Advanced product: mini-courses and systems",
+      explain:"A mini-course is 3–7 short videos (10–20 min each) that take someone from problem to result. A system is a structured repeatable method someone can apply to their life or business.",
+      steps:["Define the transformation: 'By the end of this, you will be able to ___'","Map the journey: what are the 5 steps from A (where they are) to B (where they want to be)?","Record one module at a time — don't try to record everything at once","Use Loom, Descript, or your phone — content beats production quality","Host on Gumroad, Payhip, or Teachable — link all modules in a simple landing page"],
+      example:"'5-Day Email List Kickstart' — 5 videos, 15 min each. Day 1: choose a platform. Day 2: set up your page. Day 3: write your first 3 emails. Day 4: promote it. Day 5: your first 100 subscribers. Price: $97.",
+      prompt:`"I want to create a mini-course on [topic]. Design the full course structure: title, subtitle, module names, what each module covers, how long each video should be, and what the student can do after completing it."`,
+      mistakes:["Over-producing before you've validated the topic","Making modules too long — attention drops after 20 minutes","Not having a clear outcome for each module"]
+    }
+  ]
+},
+{
+  num:"05", title:"Using AI to Build Faster", desc:"How to use AI as your research assistant, writer, editor, and product architect.",
+  lessons:[
+    {
+      title:"AI for outlines and content structure",
+      explain:"AI is best at structure. Give it a topic, an audience, and a format — and it returns a skeleton you can flesh out. This alone cuts your work time in half.",
+      steps:["Start with: 'I'm creating a [product type] for [audience] about [topic]'","Ask for: table of contents, chapter breakdowns, section headers","Then ask: 'For section 2, write the main points I should cover'","Use AI to generate multiple outlines — pick the best structure","Never accept the first output — always iterate with follow-up prompts"],
+      example:"Prompt → 'Give me 5 different structures for a 15-page guide on building a freelance portfolio.' AI gives 5 options. You pick the best. You've saved 2 hours.",
+      prompt:`"I'm building a [product format] about [topic] for [audience who is at X level]. Create a complete outline that: flows logically, avoids information overload, and gives the buyer a clear win at each section."`,
+      mistakes:["Treating AI output as final — it's always a draft","Using AI for niche-specific facts without checking accuracy","Accepting generic, vague outlines — always push for specificity with follow-up prompts"]
+    },
+    {
+      title:"AI for writing and improving content",
+      explain:"Use AI to write rough drafts, then rewrite them in your voice. Never publish raw AI output — it's always generic. Your edits are what make it premium.",
+      steps:["Write in sections: give AI one section at a time with context","Use prompts like: 'Rewrite this in a friendly, direct tone without jargon'","After getting a draft, add: your personal examples, specific numbers, and opinions","Run every section through: 'Is this specific enough? Does it tell them exactly what to do?'","Remove filler phrases: 'in today's world', 'it's important to note', 'leverage synergies'"],
+      example:"AI writes: 'It is crucial to develop a content strategy that aligns with your goals.' You rewrite: 'Post one piece of content per day for 30 days. Then look at your top 3 posts and make more of those.'",
+      prompt:`"Here is a rough section of my product: [paste text]. Rewrite it to be more specific, action-oriented, and beginner-friendly. Remove any vague language. Make every sentence tell the reader exactly what to do or think."`,
+      mistakes:["Publishing AI content without editing — it reads flat and generic","Using AI to fake expertise you don't have — buyers will notice","Forgetting to add your own voice, examples, and perspective"]
+    },
+    {
+      title:"Making AI output unique and premium",
+      explain:"The difference between a $9 product and a $97 product is specificity, examples, and design. AI can give you the base — you add the premium layer.",
+      steps:["Layer in personal examples: 'When I did X, the result was Y'","Add screenshots, visuals, or real templates to back up the content","Include specific numbers and case studies even if hypothetical but realistic","Use formatting to elevate: callout boxes, key takeaways, checklists","Ask AI to add analogies: 'Explain this concept using an analogy a beginner would understand'"],
+      example:"AI writes a generic email guide. You add: 3 real email examples with line-by-line breakdown, a 'before vs after' comparison, and a plug-and-play template. Now it's premium.",
+      prompt:`"Take this AI-generated content and help me make it more unique, specific, and premium. Suggest: 3 places to add real examples, 2 places to add analogies, and 5 generic phrases to replace with specific actionable advice."`,
+      mistakes:["Thinking AI output is your final product","Skipping the personal layer — people buy from people, not robots","Underpricing because you used AI — the value is in the outcome, not the creation method"]
+    }
+  ]
+},
+{
+  num:"06", title:"Product Design & Packaging", desc:"How to make your product look and feel premium — without hiring a designer.",
+  lessons:[
+    {
+      title:"Making products look professional",
+      explain:"Design doesn't need to be expensive. It needs to be clean, consistent, and match the price point. A well-designed $47 product feels like a $200 one.",
+      steps:["Use Canva — choose a professional template, then customize colors and fonts","Pick 2 fonts maximum (one for headings, one for body) and stick to them","Use a 3-color palette maximum — one dominant, one accent, one neutral","Add whitespace — cramped design feels amateur","Every page should have a clear visual hierarchy: heading → subheading → body"],
+      example:"A $29 Notion template with a clean black-and-white design, custom icons, and clear section labels will outsell a $9 template that looks like a rough draft.",
+      prompt:`"I'm designing a [product type] for [audience]. Suggest a professional color palette (3 colors), font pairing, and design style that would feel premium but not over-designed. Give me Canva-friendly suggestions."`,
+      mistakes:["Using too many colors or fonts — less is always more","Ignoring page margins — content needs breathing room","Not checking how the PDF looks on mobile — most buyers read on phones"]
+    },
+    {
+      title:"File formats, titles, and covers",
+      explain:"The cover is your first impression. The title is your sales pitch. The file format is your promise of convenience. All three matter.",
+      steps:["Format by product type: guide/ebook → PDF, template → Notion/Canva/Google Docs, course → video MP4","Title formula: '[Specific Result] for [Specific Person] in [Timeframe or Context]'","Cover: use Canva, include product title, subtitle, and one clean visual","File naming: use hyphens, be descriptive — 'freelance-proposal-template.pdf' not 'product-v3-FINAL.pdf'","Test every file: open it fresh on a different device before selling"],
+      example:"Cover title: 'The 7-Day Email List Blueprint: How to Get Your First 100 Subscribers Without Paid Ads.' Clean. Specific. Outcome-focused.",
+      prompt:`"Generate 10 potential product title options for a [product type] that helps [audience] achieve [outcome]. Use the formula: [Specific Result] for [Specific Person] — make each one clear, specific, and benefit-focused."`,
+      mistakes:["Clever titles that don't explain the outcome (buyers need to understand immediately)","Low-effort covers that look like PowerPoint slides","Sending multiple files with no naming convention — confuses buyers"]
+    },
+    {
+      title:"Increasing perceived value",
+      explain:"Perceived value is everything. A $9 product in a polished package can sell for $47. The same content in a plain Word doc will struggle at $9.",
+      steps:["Add a 'Welcome' page with your name and what to expect","Include a quick-start section: 'Start here — do this first'","Add a FAQ page: answer the 5 questions buyers always ask","Create a bonus: a 1-page cheat sheet, checklist, or resource list","Name your method, framework, or system — 'The 3-Step Clarity Method' sounds more valuable than 'three tips'"],
+      example:"Product: a meal prep guide. Value additions: a grocery list template + a weekly meal planner + a 'how to use this guide' intro page. Perceived value doubles.",
+      prompt:`"I have a [product type] about [topic]. Give me 5 specific ways to increase its perceived value without creating entirely new content. Focus on presentation, bonuses, and structure changes."`,
+      mistakes:["Adding fluff to increase length — this destroys value, not adds it","Calling bonuses things buyers don't want","Not naming your framework — unnamed systems feel generic and disposable"]
+    }
+  ]
+},
+{
+  num:"07", title:"Pricing Strategy", desc:"How to price your products confidently — from your first $9 product to your first $200 offer.",
+  lessons:[
+    {
+      title:"How to price your first product",
+      explain:"First-time sellers almost always underprice. Your price signals quality. A $5 product is assumed to be low quality. A $47 product is assumed to be serious.",
+      steps:["Research: find 5 similar products on Etsy or Gumroad — note the price range","Position in the middle-to-upper range for your first product","For simple guides/templates: $17–$47 is a strong beginner range","For mini-courses or systems: $47–$97","Don't price at $1 or $2 — it signals desperation, not value"],
+      example:"You see similar templates selling from $9 to $47. Don't go lowest. Price at $29 with a better cover, clearer title, and one extra bonus included.",
+      prompt:`"I'm pricing my first digital product: [product description]. Help me determine a fair price based on: the outcome it delivers, comparable products in the market, and what would feel like a no-brainer purchase for my target buyer."`,
+      mistakes:["Pricing based on how long it took you to make (irrelevant)","Underpricing to 'be accessible' — it often backfires and reduces trust","Never raising prices — your price should go up as your reviews and credibility grow"]
+    },
+    {
+      title:"Low-ticket vs high-ticket and value-based pricing",
+      explain:"Low-ticket ($9–$47) builds volume and trust. High-ticket ($97–$497) builds income and authority. The key is what outcome you deliver, not how much content you have.",
+      steps:["Low-ticket: solves a small, specific problem quickly. Easy to buy impulsively.","High-ticket: solves a significant, painful, ongoing problem with a complete system","Value-based pricing: price based on the value of the outcome — not on your cost to create","Ask: what is the outcome worth to the buyer? Price at 10% of that value.","Build a product ladder: low-ticket → mid-ticket → high-ticket (same audience, more depth)"],
+      example:"A resume template that helps someone land a $60K job? That's worth $500+ in outcome. Charging $47 is not greedy — it's still a 1000x ROI for the buyer.",
+      prompt:`"I'm creating a product ecosystem for [audience]. Design a 3-tier product ladder: one low-ticket offer, one mid-ticket offer, one high-ticket offer. Include: product concept, format, price, and how each leads to the next."`,
+      mistakes:["Staying stuck at low-ticket forever — you'll need high volume to make real income","Pricing high without delivering high value — you will get refunds and bad reviews","Ignoring the product ladder — your buyers want to spend more if the first product delivered"]
+    },
+    {
+      title:"Psychological pricing and when to raise prices",
+      explain:"Small price adjustments have big psychological effects. Knowing these tricks lets you price smarter without changing the product.",
+      steps:["Charm pricing: $27 outperforms $30. $47 outperforms $50. The '7' performs best.","Anchoring: show the old price crossed out — 'Was $97, now $47'","Scarcity: 'Price increases after 50 sales' — then actually increase it","Raise prices every 3 months if reviews are positive and conversions are steady","A/B test: run same product at two price points across 30 days — keep the winner"],
+      example:"You launch at $27. After 30 sales, raise to $37. After 20 more, raise to $47. You now have social proof AND a higher margin — the best of both worlds.",
+      prompt:`"I have a digital product selling at [current price]. I have [X reviews/sales]. Help me create a pricing strategy for the next 6 months: when to raise prices, how much, and what changes in the product or positioning should accompany each increase."`,
+      mistakes:["Raising prices randomly without social proof to justify it","Using fake scarcity — buyers know and it destroys trust","Never testing price — assumption kills profit"]
+    }
+  ]
+},
+{
+  num:"08", title:"Selling Without Ads", desc:"How to use organic content on Instagram, TikTok, and YouTube to drive consistent product sales.",
+  lessons:[
+    {
+      title:"Content strategy for product creators",
+      explain:"Content is your free ad. Every post is a chance to demonstrate expertise, build trust, and point people to your product. The formula: value → credibility → offer.",
+      steps:["Post 5 times per week minimum on your chosen platform","Content mix: 60% pure value, 30% social proof/results, 10% direct offer","Every piece of content should relate to the problem your product solves","Build a content bank: 30 ideas in advance so you never run out","Use the 'micro-teaching' approach: teach one small thing per post"],
+      example:"Sell a freelance proposal template. Content: 'The 3 words that kill your proposal' (value) → 'How I went from 0 to 5 clients in a month' (credibility) → 'Get my exact proposal template' (offer).",
+      prompt:`"I sell [product] to [audience]. Create a 30-day content plan for Instagram/TikTok with: 18 value posts, 6 credibility posts, and 6 offer posts. Include specific topics for each post and the hook for the first line."`,
+      mistakes:["Only posting when you want to sell — followers smell desperation","Teaching too broadly — content must connect to your specific product","Posting without a call to action — every post should move people somewhere"]
+    },
+    {
+      title:"Hooks, value delivery, and calls to action",
+      explain:"The hook is the first 3 seconds or first sentence. If it fails, nothing else matters. The CTA tells people exactly what to do next. Without one, they do nothing.",
+      steps:["Hook formula: state the pain, promise, or surprising fact upfront","Example hooks: 'You're losing clients because of this one line in your proposal' / 'This $27 template replaced my $200/hour consultant'","Value delivery: give ONE clear, actionable insight — not 5 half-explained ones","CTA options: 'Link in bio', 'Comment X for the link', 'DM me [word]'","End every piece of content with a single, clear next step"],
+      example:"TikTok: 'The reason your cold emails get ignored (and one fix)' → explains the mistake → 'I put this fix + 5 email templates in a $19 guide — link in bio.'",
+      prompt:`"I'm creating content about [topic] to sell [product]. Write 10 attention-grabbing hooks (first sentences/lines) that would make someone stop scrolling. Then write 3 different CTAs I can rotate through."`,
+      mistakes:["Weak hooks ('Today I want to talk about...')","Giving so much value that people don't need your product","Having no CTA or a CTA that's unclear ('check out my stuff!')"]
+    },
+    {
+      title:"Turning content into consistent sales",
+      explain:"Sales don't happen from one post. They happen from consistent presence, trust-building, and strategic repetition. Your job is to create a content-to-sale pipeline.",
+      steps:["Pick one platform to master first — spread thin = no results anywhere","Post daily for 30 days before judging results — trust the compound effect","Add a link-in-bio page with your product clearly listed (use Linktree, Stan Store, or Beacons)","Repurpose: one long-form piece becomes 3 short-form posts","Track: which posts get the most saves/shares? Make more of those."],
+      example:"You post a 'mistakes in freelancing' video. It gets shared 200 times. You make 3 more on that same theme. Your product (which solves those mistakes) sells 40 copies in 7 days.",
+      prompt:`"I've been posting content about [topic] for [time period] and getting [engagement level]. Analyze what might be missing from my content-to-sale pipeline and give me a specific 2-week action plan to start converting followers into buyers."`,
+      mistakes:["Jumping between platforms every 2 weeks — inconsistency kills momentum","Posting content unrelated to your product — confusion kills conversions","Giving up after 2 weeks with no sales — content compounds over months, not days"]
+    }
+  ]
+},
+{
+  num:"09", title:"Sales Platforms", desc:"How to set up, list, and sell on Gumroad, Etsy, Payhip, Stan Store, and Shopify.",
+  lessons:[
+    {
+      title:"Platform overview and which to choose",
+      explain:"Each platform has tradeoffs. Pick based on your niche, audience, and product type. Don't use all five — pick one and master it.",
+      steps:["Gumroad: best for creators/makers — simple, trusted, takes 10% fee","Etsy: best for templates — search traffic built in, 6.5% transaction fee","Payhip: best for beginners — no listing fees, flat rate plans","Stan Store: best for creators with social audiences — one-link storefront","Shopify: best for scaling a brand with multiple products — monthly fee, full control"],
+      example:"You're a social media creator with 5K followers selling Canva templates. Start with Stan Store (link-in-bio shop) or Payhip. Once you hit 50+ products or $5K/month, consider Shopify.",
+      prompt:`"I sell [product type] to [audience]. I have [followers/traffic source]. Which selling platform is best for me: Gumroad, Etsy, Payhip, Stan Store, or Shopify? Give me a detailed comparison and your recommendation with setup steps."`,
+      mistakes:["Setting up on 5 platforms at once — fragmented effort, fragmented sales","Choosing Etsy for digital products with no SEO knowledge — you need keywords to get found","Using Shopify before you have consistent product sales — the overhead isn't worth it yet"]
+    },
+    {
+      title:"Writing product descriptions that convert",
+      explain:"Your product page is your salesperson. It needs to speak to the buyer's pain, promise the outcome, and make buying feel like an obvious, safe decision.",
+      steps:["Start with the pain or problem: 'Tired of sending proposals that never get a response?'","State the outcome: 'This template has helped 300+ freelancers win their first client'","List what's included: be specific, not vague ('3 proposal templates' not 'templates')","Add social proof: reviews, testimonials, or sale numbers","End with a clear, simple CTA: 'Buy now and start winning clients today'"],
+      example:"Bad: 'This is a proposal template for freelancers.' Good: 'Stop losing clients to boring proposals. This plug-and-play template is used by 200+ freelancers to win clients within 72 hours of sending it.'",
+      prompt:`"Write a high-converting product description for my [product name] — a [product type] that helps [audience] achieve [outcome]. Include: a pain-focused opener, the outcome promise, what's included, and a closing CTA. Keep it under 200 words."`,
+      mistakes:["Writing product descriptions about features instead of outcomes","Being too long — buyers scan, they don't read essays","Not including social proof — even 5 happy customers is social proof"]
+    },
+    {
+      title:"Connecting content to product links",
+      explain:"The last mile of your sales system: every piece of content must have a clear path to your product. Friction kills conversions.",
+      steps:["Set up a link-in-bio page (Linktree, Stan Store, Beacons, or Carrd)","Your product must be the first item visible — don't bury it","Use consistent naming: the product name in your content should match the listing","Test the checkout process yourself — make sure it takes under 60 seconds","After every purchase, send a thank-you email with quick-start instructions"],
+      example:"TikTok bio: 'My freelance template pack → [link]'. Link goes directly to Payhip listing. Buyer goes from watching video to checkout in 3 clicks.",
+      prompt:`"Design a 'content-to-checkout' flow for my product: [describe product]. Walk me through every step a buyer takes from seeing my content to completing their purchase. Identify where friction might occur and how to remove it."`,
+      mistakes:["Sending traffic to your homepage instead of a product page","Having a broken or slow checkout — test it monthly","Not following up after purchase — you're leaving repeat buyers on the table"]
+    }
+  ]
+},
+{
+  num:"10", title:"Scaling to Professional", desc:"How to go from one product to a full product ecosystem and a recognized brand in your niche.",
+  lessons:[
+    {
+      title:"Building a product ecosystem",
+      explain:"A product ecosystem means every product you sell can lead a buyer to your next product. You create multiple entry points and multiple paths to your highest-value offer.",
+      steps:["Map your buyer journey: where do they start? What do they need next? And after that?","Create products for each stage of the journey","Each product should naturally reference your next product","Your highest-priced product should be the 'complete system' version of your lower-priced products","Bundle products that complement each other to create irresistible offers"],
+      example:"Freelancing niche: $19 proposal template → $47 full freelance toolkit → $197 client acquisition system → $497 complete freelance business course. One buyer can spend $762 total.",
+      prompt:`"I currently sell [existing product] to [audience]. Help me design a full product ecosystem: what 4–6 products should I create, in what order, at what price points, and how does each one lead naturally to the next?"`,
+      mistakes:["Creating random products that don't connect to each other","Never building above low-ticket — your ceiling is too low","Not cross-selling inside your products — every product should mention your other products"]
+    },
+    {
+      title:"Improving, updating, and building authority",
+      explain:"The best creators update their products regularly and make that improvement part of their brand story. Updated products justify higher prices and create buyer loyalty.",
+      steps:["Every 90 days, re-read your product as if you're a new buyer — update anything outdated","Add buyer feedback as improvements — this shows you listen and delivers more value","Version your products: 'V2 now includes X' is a sales event","Build authority by documenting your own results using your own system","When buyers get results, ask for testimonials — these fuel future sales"],
+      example:"You update your proposal template with 3 new examples based on buyer feedback. You announce 'V2 is live — price goes up in 48 hours.' You get a surge of new sales.",
+      prompt:`"I have [existing product] that I launched [time ago]. Help me design a 90-day product improvement plan: what to update, what to add, how to re-launch it at a higher price, and how to collect testimonials systematically."`,
+      mistakes:["Never updating products — buyers notice when content is stale","Not documenting buyer results — social proof is your most powerful sales tool","Treating your product as 'done' instead of as a living, improving asset"]
+    }
+  ]
+},
+{
+  num:"11", title:"Execution Roadmap", desc:"A day-by-day, week-by-week action plan to go from idea to first sale in 30 days.",
+  lessons:[
+    {
+      title:"Days 1–30: From zero to first sale",
+      explain:"This is your exact playbook. Do not skip steps. Do not add steps. Execute in order. One sale proves the model — then you scale.",
+      steps:["Days 1–3: Pick niche, validate demand (Reddit, Etsy, competitor research), finalize product idea","Days 4–5: Use AI to generate outline, write full product draft","Days 6–7: Design in Canva, export PDF, set up Gumroad or Payhip listing","Days 8–10: Create product page with converting description, set up link-in-bio","Days 11–30: Post daily content (value → credibility → offer), DM engaged followers, refine based on feedback"],
+      example:"Day 1: research. Day 4: writing. Day 7: product live. Day 10: first content post. Day 30: first sale review and scale decision.",
+      prompt:`"I want to launch my first digital product in 30 days. I'm in the [niche] space and my product idea is [idea]. Create a specific day-by-day plan for the first 30 days — include what I do each day, what tools I use, and what the success metric is for each phase."`,
+      mistakes:["Spending 2 weeks on the product and 0 days on content — you need both running in parallel","Waiting to launch until everything is perfect — launch imperfect, improve with feedback","Not tracking: saves, clicks, and conversions from day one"]
+    },
+    {
+      title:"Month 2+: Scale and expand",
+      explain:"After your first sale, the model is proven. Month 2 is about amplifying what works and building what's next.",
+      steps:["Identify your best-performing content and make 5 more like it","Raise your product price by $10 and test conversion rate","Create your second product (related to the first — serve the same buyer)","Start building an email list — offer a freebie in exchange for email","Begin engaging with your niche community (comment, collab, show up)"],
+      example:"Month 1: first product live, first sale. Month 2: product price raised, 2nd product launched, 100 email subscribers. Month 3: $1,000 revenue month.",
+      prompt:`"I've made my first digital product sale. Help me build a Month 2 action plan that: raises my income, builds my audience, creates my second product, and starts an email list — without overwhelming me."`,
+      mistakes:["Launching a second product before getting clear feedback on the first","Scaling ad spend before proving organic sales work","Ignoring your email list — it's the only audience you own"]
+    }
+  ]
+},
+{
+  num:"12", title:"Checklists & Launch Plan", desc:"Your complete reference checklists and a ready-to-execute 7-day product launch plan.",
+  lessons:[
+    {
+      title:"All checklists and 7-day launch plan",
+      explain:"Use these checklists before every product launch. Don't trust memory — trust the system.",
+      steps:[],
+      example:"",
+      prompt:`"I'm about to launch [product name] in [niche] at [price point]. Run through my launch plan and identify any gaps. Suggest one creative launch idea I haven't thought of that would work specifically for my audience."`,
+      mistakes:["Launching without a checklist and discovering errors post-sale","Not planning your first 7 days of content before launch","Forgetting to set up a post-purchase email sequence"],
+      isChecklist: true
+    }
+  ]
+}
+];
+
+let currentModule = 0;
+
+function renderNav() {
+  const nav = document.getElementById('navBar');
+  nav.innerHTML = DATA.map((m, i) =>
+    `<button class="nav-btn ${i===0?'active':''}" onclick="goTo(${i})">${m.num} ${m.title}</button>`
+  ).join('');
+}
+
+function renderModules() {
+  const container = document.getElementById('modules');
+  container.innerHTML = DATA.map((m, mi) => `
+    <div class="module ${mi===0?'active':''}" id="mod-${mi}">
+      <div class="mod-header">
+        <div class="mod-num">${m.num}</div>
+        <div>
+          <div class="mod-title">${m.title}</div>
+          <div class="mod-desc">${m.desc}</div>
+        </div>
+      </div>
+      <div class="lessons">
+        ${m.lessons.map((l, li) => renderLesson(l, mi, li)).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLesson(l, mi, li) {
+  if (l.isChecklist) return renderChecklist(mi, li);
+  return `
+    <div class="lesson" id="lesson-${mi}-${li}">
+      <div class="lesson-head" onclick="toggleLesson(${mi},${li})">
+        <span class="lesson-num">L${(li+1).toString().padStart(2,'0')}</span>
+        <span class="lesson-title">${l.title}</span>
+        <span class="lesson-arrow">▶</span>
+      </div>
+      <div class="lesson-body">
+        <div class="section">
+          <div class="section-label">Simple explanation</div>
+          <div class="section-text"><p>${l.explain}</p></div>
+        </div>
+        ${l.steps.length ? `<div class="section">
+          <div class="section-label">Step-by-step actions</div>
+          <ul class="steps">${l.steps.map((s,i)=>`<li data-n="${i+1}">${s}</li>`).join('')}</ul>
+        </div>` : ''}
+        ${l.example ? `<div class="section">
+          <div class="section-label">Real example</div>
+          <div class="example-box">${l.example}</div>
+        </div>` : ''}
+        ${l.prompt ? `<div class="section">
+          <div class="section-label">AI prompt to use</div>
+          <div class="prompt-box"><code>${l.prompt}</code></div>
+        </div>` : ''}
+        ${l.mistakes.length ? `<div class="section">
+          <div class="section-label">Common mistakes to avoid</div>
+          <ul class="mistakes">${l.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul>
+        </div>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderChecklist(mi, li) {
+  return `<div class="lesson open" id="lesson-${mi}-${li}">
+    <div class="lesson-head" onclick="toggleLesson(${mi},${li})">
+      <span class="lesson-num">L01</span>
+      <span class="lesson-title">All checklists and 7-day launch plan</span>
+      <span class="lesson-arrow" style="transform:rotate(90deg);color:var(--lime)">▶</span>
+    </div>
+    <div class="lesson-body" style="display:block">
+      <div class="section">
+        <div class="section-label">Beginner checklist — first product</div>
+        <div class="checklist-grid">
+          <div class="chk-card"><h4>Product creation</h4><ul class="chk-list">
+            <li>Niche validated with 3+ sources</li>
+            <li>One specific problem identified</li>
+            <li>Product idea scored and selected</li>
+            <li>AI outline generated and edited</li>
+            <li>Content written in plain language</li>
+            <li>Formatted in Canva</li>
+            <li>Exported as PDF and tested on mobile</li>
+          </ul></div>
+          <div class="chk-card"><h4>Product quality</h4><ul class="chk-list">
+            <li>Title is outcome-focused, not clever</li>
+            <li>Each section has a clear purpose</li>
+            <li>No unexplained jargon</li>
+            <li>Includes at least one real example</li>
+            <li>Ends with a clear next step for buyer</li>
+            <li>Bonus or cheat sheet added</li>
+            <li>Welcome page included</li>
+          </ul></div>
+          <div class="chk-card"><h4>Pricing</h4><ul class="chk-list">
+            <li>Researched 5 competitor prices</li>
+            <li>Priced at mid-to-upper range</li>
+            <li>Used charm pricing ($27 not $25)</li>
+            <li>Plan to raise price after 30 sales</li>
+            <li>Price reflects outcome, not creation time</li>
+          </ul></div>
+          <div class="chk-card"><h4>Launch readiness</h4><ul class="chk-list">
+            <li>Product listed on platform</li>
+            <li>Description is outcome-focused</li>
+            <li>Cover design is professional</li>
+            <li>Checkout tested end-to-end</li>
+            <li>Link-in-bio set up and live</li>
+            <li>First 7 days of content planned</li>
+            <li>Post-purchase email written</li>
+          </ul></div>
+        </div>
+      </div>
+      <div class="section" style="margin-top:1.5rem">
+        <div class="section-label">7-day launch plan</div>
+        <div class="roadmap">
+          <div class="road-row"><div class="road-period">Day 1</div><div class="road-content"><strong>Tease the launch.</strong> Post: "I've been working on something for [audience]. Drop an emoji if you want early access." Track responses.</div></div>
+          <div class="road-row"><div class="road-period">Day 2</div><div class="road-content"><strong>Problem content.</strong> Post about the exact problem your product solves. End with: "Something is coming that fixes this."</div></div>
+          <div class="road-row"><div class="road-period">Day 3</div><div class="road-content"><strong>Behind the scenes.</strong> Show yourself working on or using the product. Build curiosity without revealing everything.</div></div>
+          <div class="road-row"><div class="road-period">Day 4</div><div class="road-content"><strong>Social proof setup.</strong> Send to 3–5 people for free in exchange for honest feedback. Collect quotes.</div></div>
+          <div class="road-row"><div class="road-period">Day 5</div><div class="road-content"><strong>Value post.</strong> Teach one thing from the product. End with: "This is one of 7 lessons inside [product name] — link in bio."</div></div>
+          <div class="road-row"><div class="road-period">Day 6</div><div class="road-content"><strong>Launch day.</strong> Announce clearly. Share the link. Post twice. DM anyone who engaged with your teaser posts.</div></div>
+          <div class="road-row"><div class="road-period">Day 7</div><div class="road-period" style="background:#1a1a1a;color:var(--lime);min-width:110px;padding:.75rem 1rem;display:flex;align-items:center;">Day 7</div><div class="road-content"><strong>Results + urgency.</strong> Share how many sold. If raising price after launch, announce it now. Teach one more insight. Close the loop.</div></div>
+        </div>
+      </div>
+      <div class="section" style="margin-top:1.5rem">
+        <div class="section-label">Daily action plan (ongoing)</div>
+        <div class="section-text">
+          <p><strong style="color:var(--text)">Morning (30 min):</strong> Post one piece of content. Reply to every comment. DM one new person who fits your buyer profile.</p>
+          <p><strong style="color:var(--text)">Afternoon (20 min):</strong> Study one competitor or trending post in your niche. Capture one idea for tomorrow.</p>
+          <p><strong style="color:var(--text)">Evening (10 min):</strong> Check analytics. What got the most saves or clicks? Note it. Plan to replicate it this week.</p>
+          <p><strong style="color:var(--text)">Weekly (90 min):</strong> Write next week's content in one sitting. Update your product page if needed. Check reviews and respond.</p>
+        </div>
+      </div>
+      <div class="section" style="margin-top:1.5rem">
+        <div class="section-label">AI prompt to use</div>
+        <div class="prompt-box"><code>"I'm about to launch [product name] in [niche] at [price point]. Run through my launch plan and identify any gaps. Suggest one creative launch idea I haven't thought of that would work specifically for my audience."</code></div>
+      </div>
+      <div class="section">
+        <div class="section-label">Mistakes to avoid at launch</div>
+        <ul class="mistakes">
+          <li>Launching without a checklist and discovering errors post-sale</li>
+          <li>Not planning your first 7 days of content before launch</li>
+          <li>Forgetting to set up a post-purchase email sequence</li>
+          <li>Posting once on launch day and calling it done</li>
+          <li>Not engaging with every single comment on launch week posts</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleLesson(mi, li) {
+  const el = document.getElementById(`lesson-${mi}-${li}`);
+  el.classList.toggle('open');
+}
+
+function goTo(i) {
+  document.querySelectorAll('.module').forEach((m,mi)=>m.classList.toggle('active', mi===i));
+  document.querySelectorAll('.nav-btn').forEach((b,bi)=>b.classList.toggle('active', bi===i));
+  currentModule = i;
+  const pct = Math.round(((i+1)/DATA.length)*100);
+  document.getElementById('prog').style.width = pct+'%';
+  document.getElementById('prevBtn').disabled = i===0;
+  document.getElementById('nextBtn').disabled = i===DATA.length-1;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function changeModule(dir) {
+  const next = currentModule + dir;
+  if (next >= 0 && next < DATA.length) goTo(next);
+}
+
+renderNav();
+renderModules();
+goTo(0);
+</script>
